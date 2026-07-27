@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<title>Meal Plan</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Meal Plan">
+<meta name="theme-color" content="#f2f2f7">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23ff8a3d'/%3E%3Ctext x='90' y='122' font-size='96' text-anchor='middle' fill='white' font-family='-apple-system,sans-serif' font-weight='600'%3E%F0%9F%8D%96%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+ --bg:#f2f2f7; --card:#fff; --sep:#e5e5ea; --tx:#000; --tx2:#8e8e93; --tx3:#c7c7cc;
+ --blue:#007aff; --green:#34c759; --orange:#ff9500; --red:#ff3b30;
+ --safeT:env(safe-area-inset-top,0px); --safeB:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);
+ font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+ -webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* ---------- nav bar ---------- */
+.nav{position:sticky;top:0;z-index:50;background:rgba(249,249,249,.94);
+ -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+ border-bottom:.5px solid rgba(0,0,0,.2);padding-top:var(--safeT)}
+.nav .bar{height:44px;display:flex;align-items:center;position:relative;padding:0 8px}
+.nav .ttl{position:absolute;left:0;right:0;text-align:center;font-size:17px;font-weight:600;
+ pointer-events:none;padding:0 70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.back{display:none;align-items:center;color:var(--blue);font-size:17px;background:none;border:0;
+ cursor:pointer;padding:6px 4px;font-family:inherit}
+.back svg{width:12px;height:20px;margin-right:5px}
+.act{margin-left:auto;color:var(--blue);font-size:16px;background:none;border:0;cursor:pointer;
+ padding:6px 8px;font-family:inherit;display:none}
+/* ---------- views ---------- */
+.view{display:none;padding:0 0 calc(40px + var(--safeB))}
+.view.on{display:block}
+.big{font-size:34px;font-weight:700;letter-spacing:-.4px;padding:6px 20px 2px}
+.sub{color:var(--tx2);font-size:14px;padding:0 20px 14px;line-height:1.4}
+.ghd{color:var(--tx2);font-size:13px;text-transform:uppercase;letter-spacing:.4px;
+ padding:22px 20px 7px;font-weight:400}
+.grp{background:var(--card);border-top:.5px solid var(--sep);border-bottom:.5px solid var(--sep);
+ margin-bottom:2px;overflow:hidden}
+@media(min-width:600px){.grp{margin:0 16px 2px;border-radius:11px;border:.5px solid var(--sep)}
+ .big,.sub,.ghd{padding-left:36px;padding-right:36px}}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:47px;
+ border-bottom:.5px solid var(--sep);cursor:pointer;background:var(--card);position:relative}
+.row:last-child{border-bottom:0}
+.row:active{background:#d1d1d6}
+.row .ic{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+ font-size:16px;flex:0 0 30px}
+.row .lbl{flex:1;min-width:0}
+.row .lbl b{display:block;font-weight:400;font-size:17px}
+.row .lbl s{display:block;color:var(--tx2);font-size:13px;margin-top:2px;text-decoration:none;line-height:1.3}
+.chev{color:var(--tx3);font-size:20px;flex:0 0 auto;font-weight:600}
+/* ---------- grocery ---------- */
+.chk{width:24px;height:24px;border-radius:50%;border:1.6px solid var(--tx3);flex:0 0 24px;
+ display:flex;align-items:center;justify-content:center;transition:.15s}
+.row.done .chk{background:var(--green);border-color:var(--green)}
+.row.done .chk::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;
+ transform:rotate(45deg);margin-top:-2px}
+.row.done .lbl b{color:var(--tx2);text-decoration:line-through}
+.row.done .lbl s{color:var(--tx3)}
+.qty{color:var(--tx2);font-size:15px;flex:0 0 auto;padding-left:6px}
+.row.done .qty{color:var(--tx3)}
+.prog{padding:10px 20px 0;color:var(--tx2);font-size:13px}
+.bar{height:5px;background:var(--sep);border-radius:3px;margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:3px;transition:width .25s;width:0}
+/* ---------- recipe / day detail ---------- */
+.det{padding:0 0 30px}
+.card2{background:var(--card);border-top:.5px solid var(--sep);border-bottom:.5px solid var(--sep);
+ padding:16px;margin-bottom:20px}
+@media(min-width:600px){.card2{margin:0 16px 20px;border-radius:11px;border:.5px solid var(--sep)}}
+.card2 h3{font-size:20px;font-weight:600;margin-bottom:4px;letter-spacing:-.2px}
+.meta{color:var(--tx2);font-size:13px;margin-bottom:12px}
+.ing{list-style:none;margin:0 0 14px}
+.ing li{padding:7px 0 7px 22px;border-bottom:.5px solid var(--sep);font-size:16px;position:relative}
+.ing li:last-child{border-bottom:0}
+.ing li::before{content:"";position:absolute;left:6px;top:15px;width:5px;height:5px;border-radius:50%;
+ background:var(--tx3)}
+.steps{list-style:none;counter-reset:s;margin:0}
+.steps li{counter-increment:s;padding:0 0 14px 34px;position:relative;font-size:16px;line-height:1.45}
+.steps li:last-child{padding-bottom:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;
+ border-radius:50%;background:var(--blue);color:#fff;font-size:13px;font-weight:600;
+ display:flex;align-items:center;justify-content:center}
+.tip{background:#fff8ed;border-left:3px solid var(--orange);padding:11px 13px;border-radius:0 8px 8px 0;
+ font-size:15px;margin-top:14px;line-height:1.45}
+.tip b{color:#b8500c}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;margin-right:5px}
+.t-tr{background:#fff0e2;color:#b8500c}
+.t-re{background:#e8f0fb;color:#155fb0}
+.t-do{background:#e4f4ec;color:#0d7a44}
+.t-ch{background:#fbe9e7;color:#c0281f}
+.slot{display:flex;gap:11px;padding:12px 0;border-bottom:.5px solid var(--sep)}
+.slot:last-child{border-bottom:0}
+.slot .k{flex:0 0 62px;color:var(--tx2);font-size:12px;text-transform:uppercase;letter-spacing:.3px;
+ padding-top:2px;font-weight:600}
+.slot .v{flex:1;font-size:16px;line-height:1.4}
+.slot .v em{color:var(--tx2);font-style:normal;font-size:14px}
+.kcal{color:var(--tx2);font-size:13px;font-variant-numeric:tabular-nums}
+.note{color:var(--tx2);font-size:13.5px;padding:2px 20px 26px;line-height:1.45}
+@media(min-width:600px){.note{padding-left:36px;padding-right:36px}}
+</style>
+</head>
+<body>
+
+<div class="nav">
+ <div class="bar">
+  <button class="back" id="back"><svg viewBox="0 0 12 20" fill="none"><path d="M10 1L2 10l8 9" stroke="#007aff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+  <div class="ttl" id="ttl"></div>
+  <button class="act" id="act"></button>
+ </div>
+</div>
+
+<!-- ============ HOME ============ -->
+<div class="view on" id="v-home">
+ <div class="big">Meal Plan</div>
+ <div class="sub">Week runs Monday &rarr; Sunday &middot; prep on Sunday<br>5 training days &middot; rest Tue &amp; Fri &middot; ~1,956 kcal/day</div>
+ <div class="grp">
+  <div class="row" onclick="go('shop')">
+   <div class="ic" style="background:#34c759;color:#fff">&#128722;</div>
+   <div class="lbl"><b>Grocery List</b><s id="shopsub">Everything in one list</s></div>
+   <div class="chev">&#8250;</div>
+  </div>
+  <div class="row" onclick="go('cook')">
+   <div class="ic" style="background:#ff9500;color:#fff">&#127859;</div>
+   <div class="lbl"><b>How to Cook It</b><s>Meal by meal, with steps</s></div>
+   <div class="chev">&#8250;</div>
+  </div>
+  <div class="row" onclick="go('week')">
+   <div class="ic" style="background:#007aff;color:#fff">&#128197;</div>
+   <div class="lbl"><b>What to Eat, By Day</b><s>Sunday through Saturday</s></div>
+   <div class="chev">&#8250;</div>
+  </div>
+ </div>
+ <div class="note">Add to your Home Screen: tap Share, then <b>Add to Home Screen</b>. Your grocery checkmarks save on this device.</div>
+</div>
+
+<!-- ============ SHOPPING ============ -->
+<div class="view" id="v-shop">
+ <div class="prog"><span id="pgtxt">0 of 0</span><div class="bar"><i id="pgbar"></i></div></div>
+ <div id="shoplist"></div>
+ <div class="note">Weights are what the week needs &mdash; packaged trays and the shrimp bag hold more, so portion and freeze the rest on Sunday. For counter items, just ask for the weight.</div>
+</div>
+
+<!-- ============ COOK ============ -->
+<div class="view" id="v-cook">
+ <div class="ghd">Sunday prep &mdash; cook once, before Monday</div>
+ <div class="grp" id="cookprep"></div>
+ <div class="ghd">Dinners &mdash; cooked fresh each night</div>
+ <div class="grp" id="cookdin"></div>
+</div>
+<div class="view" id="v-recipe"><div class="det" id="recipebody"></div></div>
+
+<!-- ============ WEEK ============ -->
+<div class="view" id="v-week">
+ <div class="grp" id="daylist"></div>
+ <div class="note"><b>Cook everything the Sunday before you start.</b> Containers for Friday, Saturday and Sunday go in the freezer &mdash; move each down to the fridge two nights ahead. Training days are Mon, Wed, Thu, Sat, Sun.</div>
+</div>
+<div class="view" id="v-day"><div class="det" id="daybody"></div></div>
+
+<script>
+/* ============================ DATA ============================ */
+const SHOP=[
+ ["Meat &amp; Seafood",[
+  ["Boneless ribeye steak","2 &times; 7 oz","Sun &amp; Fri dinner &mdash; ask for boneless, not the 1.5&ndash;2 lb bone-in"],
+  ["Bone-in pork loin chop","1 &times; 12 oz","Mon dinner"],
+  ["Bone-in, skin-on chicken thighs","~8 oz","Tue dinner &mdash; skin stays on, it carries the fat"],
+  ["Salmon fillet","~9 oz","Wed dinner"],
+  ["Flank steak","~8 oz","Thu dinner &mdash; often sold whole, ask them to cut"],
+  ["Pork shoulder, boneless","~10 oz","Al pastor lunches &times;2"],
+  ["90/10 ground beef","10 oz","Bulgogi lunches &times;2 &mdash; 16 oz pack, freeze the rest"],
+  ["Boneless chicken thigh","~6 oz","Tikka lunch, Sunday"],
+  ["Chicken breast","~6 oz","Tikka lunch, Thursday"],
+  ["Cooked shrimp, frozen","12 oz","Buy pre-cooked &mdash; 8 oz Mon lunch, 4 oz Sun dinner"]]],
+ ["Sauces &amp; Jars",[
+  ["Maya Kaimal Mild Tikka Masala","2 jars","107 kcal / 8 g fat per &#8531; cup"],
+  ["Bibigo Korean BBQ Sauce","1 bottle","50 kcal per 2 Tbsp &mdash; measure it, it's sugary"],
+  ["Primal Kitchen No-Soy Teriyaki","1 bottle","30 kcal per 2 Tbsp"],
+  ["Frontera Chipotle Adobo","1 jar","Seasoning paste for the al pastor"],
+  ["Salsa","1 jar","Al pastor base"],
+  ["Kimchi","1 jar","Bulgogi bowls, served cold"]]],
+ ["Produce",[
+  ["Potatoes","~1.1 lb",""],
+  ["Salad greens","2 bags","Tue &amp; Fri dinners"],
+  ["Tomatoes","1 pack",""],
+  ["Flat-leaf parsley","1 big bunch","Chimichurri"],
+  ["Garlic","1 head","Chimichurri"]]],
+ ["Dairy &amp; Frozen",[
+  ["2% milk","&frac12; gallon","Tea lattes, 7&times;"],
+  ["Butter","1 stick","Pork chop &amp; flank steak"],
+  ["Frozen mixed vegetables","2 large bags","Every dinner"]]],
+ ["Fat Bombs",[
+  ["Natural peanut butter","1 large jar","250 g per batch of 7"],
+  ["Coconut oil &mdash; unrefined virgin","14 oz jar","Lasts ~6 batches"],
+  ["Whey protein","1 tub","120 g per batch"],
+  ["Cocoa powder","1 box",""]]],
+ ["Snacks &amp; Drinks",[
+  ["Quest Protein Chips","12-bag variety","140 kcal / 19 g protein per bag"],
+  ["Jack Link's Original jerky","8 oz","Exactly one week"],
+  ["English breakfast tea","1 box","Non-negotiable"],
+  ["Celsius","7",""],
+  ["PEScience pre-workout","1 tub",""]]],
+ ["Pantry &mdash; skip if you have it",[
+  ["Basmati rice","need ~6 cups cooked",""],
+  ["Olive oil","",""],
+  ["Sesame oil","","Bulgogi"],
+  ["Red wine vinegar","","Chimichurri"],
+  ["Dried oregano","","Chimichurri"]]]
+];
+
+const PREP=[
+ {id:"bombs",icon:"&#129368;",bg:"#ff9500",name:"Fat bombs",meta:"Makes 7 &middot; one per morning &middot; 10 min",
+  sub:"371 kcal &middot; 28 g fat &middot; 22 g protein each",
+  ing:["250 g natural peanut butter (1 cup)","60 g coconut oil, melted (&frac14; cup)","120 g whey protein (4 scoops)","20 g cocoa powder (3 Tbsp)","Pinch of salt + sweetener to taste"],
+  steps:["Melt the coconut oil &mdash; 20 seconds in the microwave is plenty.","Stir everything together in one bowl until it's a thick paste.","Press into a silicone muffin tray, or roll into 7 balls.","Fridge for 2 hours. The coconut oil is what sets them."],
+  tip:"<b>This is the most important thing in the plan.</b> Your morning fat averaged 3.1 g across 18 logged days &mdash; zero days cleared 20 g. One bomb plus your tea latte puts you at 31.7 g, which is what the Jatenzo needs. Eat it cold, straight from the fridge. Keeps 2 weeks."},
+ {id:"tikka",icon:"&#127831;",bg:"#ff3b30",name:"Chicken tikka masala",meta:"Makes 2 containers &middot; Mon &amp; Sun",
+  sub:"~660 kcal &middot; 24 g fat &middot; 42 g protein",
+  ing:["6 oz boneless chicken thigh (Monday's)","6 oz chicken breast (Sunday's)","&#8532; cup Maya Kaimal tikka masala, split","Basmati rice"],
+  steps:["Cube the thigh. Brown it in a pan, then add &#8531; cup of sauce and simmer 10 min. That's Monday.","For Sunday: put the breast in a pan with &#8531; cup sauce, lid on, and <b>poach it on a gentle simmer for 12 minutes.</b>","Portion each over rice &mdash; 1 cup each. <b>Freeze the breast one</b> &mdash; it's not eaten until day 7."],
+  tip:"<b>Do not grill the breast and sauce it after.</b> Poaching it in the liquid is the only way it's still good on Thursday. Grilled-then-sauced chicken breast turns rubbery in a microwave &mdash; poached stays moist."},
+ {id:"pastor",icon:"&#127790;",bg:"#ff9500",name:"Pork al pastor",meta:"Makes 2 containers &middot; Tue &amp; Fri",
+  sub:"~560 kcal &middot; 20 g fat &middot; 40 g protein",
+  ing:["10 oz boneless pork shoulder","&frac12; cup salsa","2 tsp Frontera chipotle adobo paste","Basmati rice"],
+  steps:["Cube the pork shoulder into bite-size pieces.","Brown it hard in a dry pan &mdash; the fat renders out and does the work.","Add the salsa and adobo paste, then simmer 15 minutes until it's saucy.","Portion over &frac12; cup rice each."],
+  tip:"<b>Best reheater in the plan.</b> The intramuscular fat in shoulder means this is still good on Friday, five days later. There's no reliable jarred al pastor sauce, so salsa plus adobo paste is the substitute &mdash; 30 kcal, zero fat."},
+ {id:"bulgogi",icon:"&#127838;",bg:"#af52de",name:"Bulgogi beef bowl",meta:"Makes 2 containers &middot; Thu &amp; Sat",
+  sub:"~635 kcal &middot; 19 g fat &middot; 38 g protein",
+  ing:["10 oz 90/10 ground beef","4 Tbsp Bibigo bulgogi sauce","2 tsp sesame oil","1 cup kimchi","Basmati rice"],
+  steps:["Brown the beef. Don't drain it &mdash; that fat is part of the count.","Stir in the bulgogi sauce and sesame oil off the heat.","Portion over 1 cup rice each.","<b>Pack the kimchi cold and separate.</b> It shouldn't be reheated."],
+  tip:"Ground beef is the most microwave-tolerant protein there is. <b>Measure the sauce</b> &mdash; 2 Tbsp per container. It's fat-free but carries about 7 g of added sugar per serving, so a generous pour turns 50 calories into 150."},
+ {id:"shrimp",icon:"&#129424;",bg:"#5ac8fa",name:"Shrimp teriyaki bowl",meta:"Makes 1 container &middot; Wed",
+  sub:"~615 kcal &middot; 4 g fat &middot; 46 g protein",
+  ing:["8 oz cooked shrimp, thawed","2 Tbsp Primal Kitchen no-soy teriyaki","1 cup basmati rice","Frozen vegetables"],
+  steps:["Thaw the shrimp. It's sold pre-cooked &mdash; don't cook it again.","Toss it cold in the teriyaki.","Build the container: rice, veg, shrimp on top."],
+  tip:"<b>Reheat this one at 50% power for 90 seconds.</b> Any more and it goes rubbery. This is the leanest lunch of the week, which is why it sits on Wednesday &mdash; that dinner is a 38 g-fat pork chop."},
+ {id:"chimi",icon:"&#127807;",bg:"#34c759",name:"Chimichurri",meta:"5 min &middot; keeps a week",
+  sub:"~120 kcal &middot; 12 g fat per 2 Tbsp",
+  ing:["1 packed cup flat-leaf parsley","4 cloves garlic","3 Tbsp olive oil","2 Tbsp red wine vinegar","1 tsp dried oregano, salt, chilli flakes"],
+  steps:["Blitz everything in a food processor, or chop fine by hand.","Jar it. Keeps a week in the fridge."],
+  tip:"<b>Make it, don't buy it.</b> Jarred versions run 60 to 180 kcal per 2 Tbsp depending on oil content and the panels are frequently wrong. Sunday's flank steak needs this to reach 30 g of fat &mdash; if the number's wrong, the dose is wrong."},
+ {id:"carbs",icon:"&#127834;",bg:"#8e8e93",name:"Rice &amp; potatoes",meta:"Start this first &mdash; it runs unattended",
+  sub:"6 cups rice &middot; 500 g potatoes",
+  ing:["~2 cups dry basmati rice (makes 6 cooked)","500 g potatoes"],
+  steps:["Rice on first thing &mdash; it cooks while you do everything else.","Roast the potatoes at 425&deg;F for 30 min.","Portion: 100 g potato for Mon, Wed and Thu; 200 g for Sun.","Rice: 1 cup for Mon, Wed, Thu, Sat, Sun &mdash; &frac12; cup for Tue and Fri."],
+  tip:"<b>That rice portion is the main lever in the plan.</b> One cup versus a half is most of the difference between a 2,030-calorie training day and a 1,720-calorie rest day. Reheat in a skillet with a splash of water, not the microwave."}
+];
+
+const DINNERS=[
+ {id:"ribeye",icon:"&#129385;",bg:"#ff3b30",name:"Ribeye + shrimp",meta:"Monday &middot; 32 g fat",sub:"Surf &amp; turf",
+  ing:["7 oz raw boneless ribeye (5 oz cooked)","4 oz cooked shrimp","100 g roasted potato","Frozen vegetables"],
+  steps:["Salt the steak and let it sit 10 min at room temperature.","Rip-hot pan, 3&ndash;4 min a side for medium-rare. Rest it 5 min.","Warm the shrimp gently alongside &mdash; it's already cooked.","Plate with the potato and veg."],
+  tip:"The shrimp is doing real work here: it adds 23 g of protein for 1.5 g of fat, which lifts Sunday off being the lowest-protein day without touching the fat budget."},
+ {id:"chop",icon:"&#128055;",bg:"#ff9500",name:"Bone-in pork chop",meta:"Wednesday &middot; 38 g fat",sub:"With butter",
+  ing:["12 oz raw bone-in pork loin chop","1 tsp butter","100 g roasted potato","Frozen vegetables"],
+  steps:["Salt it well, then sear 4&ndash;5 min a side.","Add the butter at the end and spoon it over for a minute.","Rest 5 min before cutting &mdash; pork loin dries out fast if you skip this."],
+  tip:"Bone-in stays juicier than boneless and the fat cap carries your Jatenzo dose. Pull it at 145&deg;F if you have a thermometer."},
+ {id:"thigh",icon:"&#127831;",bg:"#ff3b30",name:"Roast chicken thighs",meta:"Tuesday &middot; 29 g fat",sub:"Skin on",
+  ing:["~8 oz bone-in, skin-on chicken thighs","Frozen vegetables","Side salad"],
+  steps:["Pat the skin bone dry &mdash; this is what makes it crisp.","Salt, then roast skin-side up at 425&deg;F for 35&ndash;40 min.","No sauce needed. The rendered skin is the point."],
+  tip:"<b>Leave the skin on.</b> It's most of the 29 g of fat that makes the dose work. The one chicken dinner of the week, and it lands on a day when lunch is pork, so nothing repeats."},
+ {id:"salmon",icon:"&#128031;",bg:"#5ac8fa",name:"Salmon",meta:"Thursday &middot; 38 g fat",sub:"With olive oil",
+  ing:["9 oz raw salmon fillet","1 Tbsp olive oil","100 g roasted potato","Frozen vegetables"],
+  steps:["Skin-side down in a hot oiled pan, 4&ndash;5 min without moving it.","Flip for 2 min. It should still be slightly translucent in the middle.","Drizzle the remaining oil over at the table."],
+  tip:"The olive oil isn't optional &mdash; salmon alone is about 18 g of fat and the dose wants 30. Add it after cooking so none of it burns off in the pan."},
+ {id:"flank",icon:"&#129385;",bg:"#ff3b30",name:"Flank steak",meta:"Sunday &middot; 30 g fat",sub:"With chimichurri",
+  ing:["8 oz raw flank steak","2 Tbsp chimichurri","1 tsp butter","200 g roasted potato","Frozen vegetables"],
+  steps:["Very hot pan, 3&ndash;4 min a side. Flank is thin and overcooks quickly.","Rest 10 min &mdash; longer than you'd think, it matters on this cut.","<b>Slice against the grain</b>, or it'll be chewy.","Spoon the chimichurri over."],
+  tip:"Flank is lean, only about 13 g of fat on its own. The chimichurri and butter are what get this dinner to 30 g &mdash; don't skip them or the dose falls short."},
+ {id:"cheat",icon:"&#127829;",bg:"#af52de",name:"Cheat meal",meta:"Saturday &middot; ~1,200 kcal",sub:"Whatever you want",
+  ing:["Anything, ~1,200 kcal","Replaces both dinner and the evening snack"],
+  steps:["Decide what you're having in the morning, not at the table.","Look up the real numbers if it's a chain.","Count the drinks &mdash; two is a third of the budget before food arrives.","Log it, and when you're guessing, guess high."],
+  tip:"<b>Real anchors:</b> olive burger + medium fries &asymp; 1,000. Four slices of supreme pizza &asymp; 1,250 &mdash; five is 1,550 and doesn't fit. 12 oz ribeye + fries + a beer &asymp; 1,400, over. Nuggets + large fries + a shake &asymp; 1,800, well over.<br><br>Don't skip meals earlier to bank for it. The rest of the week already absorbs it &mdash; it costs about 0.01 lb a week."}
+];
+
+const DAYS=[
+ {d:"Monday",t:1,tag:"day 1",k:"2,025 kcal &middot; P 165 &middot; F 95 &middot; C 123",
+  b:"Tea latte + fat bomb",l:"Celsius &middot; chicken tikka masala <em>(thigh)</em> + 1 cup rice",
+  n:"<b>Ribeye 5 oz + 4 oz shrimp</b> <em>(surf &amp; turf)</em> &middot; roasted potato 100 g &middot; frozen veg",
+  s:"Quest chips + 1 oz jerky"},
+ {d:"Tuesday",t:0,tag:"",k:"1,686 kcal &middot; P 141 &middot; F 87 &middot; C 84",
+  b:"Tea latte + fat bomb",l:"Celsius &middot; pork al pastor + &frac12; cup rice",
+  n:"<b>Roasted bone-in, skin-on chicken thigh 8 oz</b> &middot; frozen veg &middot; salad",
+  s:"Quest chips + 1 oz jerky"},
+ {d:"Wednesday",t:1,tag:"",k:"1,973 kcal &middot; P 177 &middot; F 80 &middot; C 141",
+  b:"Tea latte + fat bomb",l:"Celsius &middot; shrimp teriyaki bowl + 1 cup rice + veg",
+  n:"<b>Bone-in pork chop 10 oz</b> + 1 tsp butter &middot; roasted potato 100 g &middot; frozen veg",
+  s:"Quest chips + 1 oz jerky"},
+ {d:"Thursday",t:1,tag:"",k:"2,029 kcal &middot; P 160 &middot; F 95 &middot; C 128",
+  b:"Tea latte + fat bomb",l:"Celsius &middot; bulgogi beef bowl + 1 cup rice + kimchi",
+  n:"<b>Salmon 6 oz</b> + 1 Tbsp olive oil &middot; roasted potato 100 g &middot; frozen veg",
+  s:"Quest chips + 1 oz jerky"},
+ {d:"Friday",t:0,tag:"",k:"1,756 kcal &middot; P 144 &middot; F 91 &middot; C 89",
+  b:"Tea latte + fat bomb",l:"Celsius &middot; pork al pastor + &frac12; cup rice",
+  n:"<b>Ribeye 5 oz</b> &middot; frozen veg &middot; salad",
+  s:"Quest chips + 2 oz jerky <em>(ribeye day runs lean on protein)</em>"},
+ {d:"Saturday",t:1,tag:"cheat meal",k:"2,243 kcal &middot; P 119 &middot; F 101 &middot; C 210",
+  b:"Tea latte + fat bomb",l:"Celsius &middot; bulgogi beef bowl + 1 cup rice + kimchi",
+  n:"<b>Cheat meal &mdash; ~1,200 kcal.</b> Replaces dinner and the snack.",
+  s:"<em>&mdash; folded into the cheat meal</em>"},
+ {d:"Sunday",t:1,tag:"prep next week",k:"1,979 kcal &middot; P 162 &middot; F 82 &middot; C 145",
+  b:"Tea latte + fat bomb",l:"Celsius &middot; chicken tikka masala <em>(breast)</em> + 1 cup rice",
+  n:"<b>Flank steak 6 oz</b> + 2 Tbsp chimichurri + 1 tsp butter &middot; roasted potato 200 g &middot; frozen veg",
+  s:"Quest chips + 1 oz jerky"}
+];
+
+/* ============================ NAV ============================ */
+const T={home:"",shop:"Grocery List",cook:"How to Cook It",week:"By Day",recipe:"",day:""};
+let stack=["home"];
+function paint(){
+ const cur=stack[stack.length-1];
+ document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
+ document.getElementById("v-"+cur).classList.add("on");
+ document.getElementById("ttl").textContent=T[cur]||"";
+ document.getElementById("back").style.display=stack.length>1?"flex":"none";
+ const a=document.getElementById("act");
+ if(cur==="shop"){a.style.display="block";a.textContent="Reset";a.onclick=resetShop}
+ else a.style.display="none";
+ window.scrollTo(0,0);
+}
+function go(v){stack.push(v);paint()}
+document.getElementById("back").onclick=()=>{if(stack.length>1){stack.pop();paint()}};
+
+/* ============================ SHOPPING ============================ */
+const KEY="mealplan.checked.v1";
+let checked={};
+try{checked=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){checked={}}
+function saveShop(){try{localStorage.setItem(KEY,JSON.stringify(checked))}catch(e){}}
+function buildShop(){
+ let html="",n=0;
+ SHOP.forEach((grp,gi)=>{
+  html+=`<div class="ghd">${grp[0]}</div><div class="grp">`;
+  grp[1].forEach((it,ii)=>{
+   const id=gi+"-"+ii;n++;
+   html+=`<div class="row${checked[id]?" done":""}" data-id="${id}" onclick="tog('${id}',this)">
+    <div class="chk"></div>
+    <div class="lbl"><b>${it[0]}</b>${it[2]?`<s>${it[2]}</s>`:""}</div>
+    <div class="qty">${it[1]}</div></div>`;
+  });
+  html+="</div>";
+ });
+ document.getElementById("shoplist").innerHTML=html;
+ window.__total=n;prog();
+}
+function tog(id,el){
+ checked[id]=!checked[id];
+ el.classList.toggle("done",!!checked[id]);
+ saveShop();prog();
+}
+function prog(){
+ const done=Object.values(checked).filter(Boolean).length,tot=window.__total||0;
+ document.getElementById("pgtxt").textContent=`${done} of ${tot} items`;
+ document.getElementById("pgbar").style.width=tot?(done/tot*100)+"%":"0%";
+ document.getElementById("shopsub").innerHTML=done?`${done} of ${tot} picked up`:`${tot} items, one list`;
+}
+function resetShop(){checked={};saveShop();buildShop();document.querySelectorAll("#shoplist .row").forEach(r=>r.classList.remove("done"))}
+
+/* ============================ COOK ============================ */
+function rowsFor(arr,target){
+ document.getElementById(target).innerHTML=arr.map(r=>
+  `<div class="row" onclick="openR('${r.id}')">
+    <div class="ic" style="background:${r.bg};color:#fff">${r.icon}</div>
+    <div class="lbl"><b>${r.name}</b><s>${r.meta}</s></div>
+    <div class="chev">&#8250;</div></div>`).join("");
+}
+const ALL=[...PREP,...DINNERS];
+function openR(id){
+ const r=ALL.find(x=>x.id===id);T.recipe=r.name;
+ document.getElementById("recipebody").innerHTML=
+  `<div class="card2"><h3>${r.name}</h3><div class="meta">${r.meta} &middot; ${r.sub}</div>
+   <ul class="ing">${r.ing.map(i=>`<li>${i}</li>`).join("")}</ul>
+   <ol class="steps">${r.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+   ${r.tip?`<div class="tip">${r.tip}</div>`:""}</div>`;
+ go("recipe");
+}
+
+/* ============================ WEEK ============================ */
+function buildWeek(){
+ document.getElementById("daylist").innerHTML=DAYS.map((d,i)=>
+  `<div class="row" onclick="openD(${i})">
+    <div class="ic" style="background:${d.t?"#ff9500":"#007aff"};color:#fff;font-size:13px;font-weight:700">${d.d.slice(0,2).toUpperCase()}</div>
+    <div class="lbl"><b>${d.d}</b><s>${d.t?"Training":"Rest"}${d.tag?" &middot; "+d.tag:""} &middot; ${d.k.split("&middot;")[0].trim()}</s></div>
+    <div class="chev">&#8250;</div></div>`).join("");
+}
+function openD(i){
+ const d=DAYS[i];T.day=d.d;
+ document.getElementById("daybody").innerHTML=
+  `<div class="card2"><h3>${d.d}</h3>
+   <div style="margin:6px 0 12px">
+     <span class="tag ${d.t?"t-tr":"t-re"}">${d.t?"TRAINING":"REST"}</span>
+     ${d.tag?`<span class="tag ${d.tag==="cheat meal"?"t-ch":"t-re"}">${d.tag.toUpperCase()}</span>`:""}
+   </div>
+   <div class="kcal" style="margin-bottom:14px">${d.k}</div>
+   <div class="slot"><div class="k">Breakfast</div><div class="v"><span class="tag t-do">DOSE 1</span> ${d.b}</div></div>
+   <div class="slot"><div class="k">Lunch</div><div class="v">${d.l}</div></div>
+   <div class="slot"><div class="k">Dinner</div><div class="v"><span class="tag t-do">DOSE 2</span> ${d.n}</div></div>
+   <div class="slot"><div class="k">Snack</div><div class="v">${d.s}</div></div>
+   </div>`;
+ go("day");
+}
+
+/* ============================ INIT ============================ */
+buildShop();rowsFor(PREP,"cookprep");rowsFor(DINNERS,"cookdin");buildWeek();paint();
+</script>
+</body>
+</html>
